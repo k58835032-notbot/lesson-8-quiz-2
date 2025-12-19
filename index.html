@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hiragana ↔ Romaji Quiz (25 Qs)</title>
+
+<style>
+  body {
+    font-family: "Hiragino Kaku Gothic Pro", "Meiryo", sans-serif;
+    background:#fff;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:40px;
+  }
+  h1 { color:#b23b3b; }
+  #quiz-container {
+    background:#fff;
+    border-radius:15px;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    padding:30px;
+    width:90%;
+    max-width:600px;
+    text-align:center;
+  }
+  .question { font-size:3em; margin-bottom:20px; }
+  .option {
+    display:block;
+    background:#ffeaea;
+    border:none;
+    border-radius:10px;
+    padding:12px;
+    font-size:1.2em;
+    width:100%;
+    max-width:300px;
+    margin:10px auto;
+    cursor:pointer;
+  }
+  .option:hover { background:#f7b6b6; }
+  #next {
+    display:none;
+    margin-top:20px;
+    background:#b23b3b;
+    color:#fff;
+    border:none;
+    border-radius:10px;
+    padding:10px 20px;
+    cursor:pointer;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Hiragana ↔ Romaji Quiz</h1>
+
+<div id="quiz-container">
+  <div id="q-num"></div>
+  <div class="question" id="question"></div>
+  <div id="options"></div>
+  <div id="message"></div>
+  <button id="next">Next</button>
+</div>
+
+<script>
+/* ---------- Allowed rows ONLY ---------- */
+const baseQuestions = [
+
+  // な-row
+  {h:"な",r:"na"},{h:"に",r:"ni"},{h:"ぬ",r:"nu"},{h:"ね",r:"ne"},{h:"の",r:"no"},
+
+  // ⭐ ま-row (added)
+  {h:"ま",r:"ma"},{h:"み",r:"mi"},{h:"む",r:"mu"},{h:"め",r:"me"},{h:"も",r:"mo"},
+
+  // は-row
+  {h:"は",r:"ha"},{h:"ひ",r:"hi"},{h:"ふ",r:"fu"},{h:"へ",r:"he"},{h:"ほ",r:"ho"},
+
+  // ば-row
+  {h:"ば",r:"ba"},{h:"び",r:"bi"},{h:"ぶ",r:"bu"},{h:"べ",r:"be"},{h:"ぼ",r:"bo"},
+
+  // ぱ-row
+  {h:"ぱ",r:"pa"},{h:"ぴ",r:"pi"},{h:"ぷ",r:"pu"},{h:"ぺ",r:"pe"},{h:"ぽ",r:"po"},
+
+  // ん
+  {h:"ん",r:"n"}
+];
+
+/* ---------- Helpers ---------- */
+function shuffle(a){return a.slice().sort(()=>Math.random()-0.5);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+/* ---------- Build 25-question quiz ---------- */
+let questions=[];
+while(questions.length<25){
+  questions.push({...pick(baseQuestions)});
+}
+
+questions = shuffle(questions).map(q=>({
+  ...q,
+  dir: Math.random()<0.5 ? "toRomaji" : "toHiragana"
+}));
+
+/* ---------- State ---------- */
+let i=0, score=0;
+
+/* ---------- DOM ---------- */
+const qEl=document.getElementById("question");
+const oEl=document.getElementById("options");
+const mEl=document.getElementById("message");
+const nEl=document.getElementById("next");
+const numEl=document.getElementById("q-num");
+
+/* ---------- Logic ---------- */
+function show(){
+  oEl.innerHTML="";
+  mEl.textContent="";
+  nEl.style.display="none";
+
+  const q=questions[i];
+  numEl.textContent=`Question ${i+1} / 25`;
+
+  let correct, pool;
+  if(q.dir==="toRomaji"){
+    qEl.textContent=q.h;
+    correct=q.r;
+    pool=baseQuestions.map(x=>x.r);
+  } else {
+    qEl.textContent=q.r;
+    correct=q.h;
+    pool=baseQuestions.map(x=>x.h);
+  }
+
+  shuffle([correct,...shuffle(pool.filter(x=>x!==correct)).slice(0,3)])
+    .forEach(opt=>{
+      const b=document.createElement("button");
+      b.className="option";
+      b.textContent=opt;
+      b.onclick=()=>check(opt,correct);
+      oEl.appendChild(b);
+    });
+}
+
+function check(c,ans){
+  document.querySelectorAll(".option").forEach(b=>b.disabled=true);
+  if(c===ans){score++; mEl.textContent="✅ Correct!";}
+  else mEl.textContent=`❌ ${ans}`;
+  nEl.style.display="inline-block";
+}
+
+nEl.onclick=()=>{
+  i++;
+  if(i<25) show();
+  else {
+    qEl.textContent="🎉 Finished!";
+    oEl.innerHTML="";
+    numEl.textContent="";
+    mEl.textContent=`Score: ${score} / 25`;
+    nEl.style.display="none";
+  }
+};
+
+show();
+</script>
+
+</body>
+</html>
